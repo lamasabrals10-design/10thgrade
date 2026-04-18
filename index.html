@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي تاريخ الأردن</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background: linear-gradient(135deg,#1e293b,#0f172a);
+  color:white;
+  text-align:center;
+}
+
+.screen {display:none;}
+.active {display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;}
+
+button {
+  padding:14px 25px;
+  border:none;
+  border-radius:12px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.start {background:#22c55e;}
+.spin {background:#3b82f6;color:white;}
+.back {background:#ef4444;}
+
+.card {
+  background:white;
+  color:black;
+  padding:20px;
+  border-radius:20px;
+  width:90%;
+  max-width:600px;
+}
+
+.options button {
+  display:block;
+  margin:10px auto;
+  width:90%;
+}
+</style>
+</head>
+
+<body>
+
+<div id="home" class="screen active">
+<h1>🎯 تحدي تاريخ الأردن</h1>
+<button class="start" onclick="start()">ابدأ</button>
+</div>
+
+<div id="game" class="screen">
+<h2 id="left"></h2>
+<button class="spin" onclick="next()">اختيار اسم</button>
+</div>
+
+<div id="modal" class="screen">
+<div class="card">
+<h2 id="name"></h2>
+<p id="question"></p>
+<div id="options" class="options"></div>
+<p id="result"></p>
+<button onclick="closeModal()">التالي</button>
+</div>
+</div>
+
+<script>
+
+let data = [
+{name:"لجين",question:"شهد نهضة نوعية في عهد الملك",options:["عبدالله الأول","الحسين","عبدالله الثاني","طلال"],correct:"الحسين"},
+{name:"أريج",question:"متى تأسست شركة البوتاس العربية؟",options:["1956","1958","1962","1965"],correct:"1958"},
+{name:"رغد",question:"شهد عقدا السبعينيات والثمانينات نموا في قطاع",options:["الصناعة","الزراعة","التجارة","السياحة"],correct:"الصناعة"},
+{name:"سلمى",question:"افتتحت الحكومة سلطة ميناء العقبة عام",options:["1950","1952","1956","1960"],correct:"1952"},
+{name:"فاتن",question:"أُنشئت أول مدينة صناعية عام",options:["1955","1960","1965","1970"],correct:"1965"},
+{name:"ليان",question:"متى شهد الأردن نمواً في التصنيع؟",options:["الخمسينات","الستينات","السبعينات","الثمانينات"],correct:"السبعينات"},
+{name:"فاطمة",question:"ما الوزارة التي أنشئت عام 1967؟",options:["الصناعة","الاقتصاد","التجارة","المالية"],correct:"الصناعة"},
+{name:"تالا",question:"الأزمة الاقتصادية في عام",options:["1985","1987","1989","1990"],correct:"1989"},
+{name:"غزل",question:"هدف بنك الإنماء الصناعي",options:["تمويل الصناعة","تمويل الزراعة","السياحة","التجارة"],correct:"تمويل الصناعة"},
+{name:"نوال",question:"صادرات الفوسفات إلى",options:["أوروبا","آسيا","أفريقيا","أمريكا"],correct:"أوروبا"},
+{name:"زين",question:"لا تهدف لاستغلال الثروات",options:["شركة البوتاس","الفوسفات","الزراعة","الأسمدة"],correct:"الزراعة"},
+{name:"ريماس",question:"مشروع يزوّد المياه",options:["سد الملك طلال","قناة الغور","سد وادي العرب","الديسي"],correct:"قناة الغور"},
+{name:"ندى",question:"مشكلة قلة الأمطار",options:["الجفاف","التصحر","الهجرة","الفيضانات"],correct:"الجفاف"},
+{name:"روسينا",question:"أزمة الخليج كانت",options:["1990","1991","1985","1988"],correct:"1990"},
+{name:"جنة",question:"هيئة الاستثمار ألحقت عام",options:["2012","2014","2015","2016"],correct:"2014"},
+{name:"جنى",question:"المواصفات والمقاييس",options:["مستقلة","تابعة","خاصة","دولية"],correct:"مستقلة"},
+{name:"لميس",question:"اتفاقية التجارة الحرة في عهد",options:["عبدالله الأول","الحسين","عبدالله الثاني","طلال"],correct:"عبدالله الثاني"},
+{name:"بتول",question:"تسمية دافوس",options:["اقتصاد ناشئ","اقتصاد قوي","اقتصاد حديث","اقتصاد نامي"],correct:"اقتصاد ناشئ"},
+{name:"لوسين",question:"مدينة الحسن الصناعية عام",options:["1991","1993","1995","1997"],correct:"1995"},
+{name:"رَيّان",question:"نمو اقتصادي سريع بين",options:["1970-1980","1980-1990","1990-2000","2000-2010"],correct:"1970-1980"},
+{name:"ندى محمد",question:"الاستثمارات الزراعية",options:["الحبوب","الخضار","الفواكه","الماشية"],correct:"الحبوب"},
+{name:"ديما",question:"مؤسسة الإقراض الزراعي",options:["تطورت","ضعفت","ألغيت","خصخصت"],correct:"تطورت"},
+{name:"صبا",question:"التحول لتصدير الخضار",options:["1950","1960","1970","1980"],correct:"1970"}
+];
+
+let remaining = [...data];
+
+function start(){
+document.getElementById("home").classList.remove("active");
+document.getElementById("game").classList.add("active");
+update();
+}
+
+function update(){
+document.getElementById("left").innerText = "المتبقي: " + remaining.length;
+}
+
+function next(){
+if(remaining.length==0){alert("انتهت اللعبة 🎉");return;}
+let index = Math.floor(Math.random()*remaining.length);
+let item = remaining[index];
+
+document.getElementById("name").innerText=item.name;
+document.getElementById("question").innerText=item.question;
+
+let html="";
+item.options.forEach(o=>{
+html+=`<button onclick="answer('${o}','${item.correct}')">${o}</button>`;
+});
+document.getElementById("options").innerHTML=html;
+document.getElementById("result").innerText="";
+
+remaining.splice(index,1);
+
+document.getElementById("game").classList.remove("active");
+document.getElementById("modal").classList.add("active");
+update();
+}
+
+function answer(o,c){
+if(o==c){
+document.getElementById("result").innerText="✅ صح";
+}else{
+document.getElementById("result").innerText="❌ غلط";
+}
+}
+
+function closeModal(){
+document.getElementById("modal").classList.remove("active");
+document.getElementById("game").classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
